@@ -1,0 +1,46 @@
+# Backend tests
+
+Run these in `server/`.
+
+| Command | What it runs | Needs a database |
+|---|---|---|
+| `npm test` | `tests/unit` and `tests/integration` | No |
+| `npm run test:db` | `tests/database` | Yes, local PostgreSQL 18 |
+
+## Running the database tests
+
+1. Start a local PostgreSQL server and create an empty database whose name ends with `_test`, for example `stockflow_test`. The database user must be allowed to create databases.
+2. Set `TEST_DATABASE_URL` in the shell or in `server/.env`:
+
+   ```bash
+   TEST_DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/stockflow_test"
+   ```
+
+3. Run `npm run test:db`.
+
+## How real data is protected
+
+`support/testDatabaseUrl.js` checks the URL before anything connects. The tests refuse to start if `TEST_DATABASE_URL`:
+
+- is missing (there is no fallback to `DATABASE_URL` or `DIRECT_URL`);
+- points to the same database as `DATABASE_URL` or `DIRECT_URL`;
+- is not on `localhost`, so Neon can never be used;
+- has query parameters, because `?host=` could redirect the connection;
+- names a database that does not end with `_test`.
+
+The tests do not write to the `TEST_DATABASE_URL` database itself. They use it only to create temporary databases named `stockflow_test_<time>_<process>_...`, and they delete only the ones created by the same run. If a run is killed, its temporary databases stay behind and can be dropped by hand.
+
+A local tunnel or proxy that forwards `localhost` to a remote server cannot be detected.
+
+## Files in `tests/database`
+
+| File | Covers |
+|---|---|
+| `constraints.test.js` | Every CHECK and unique constraint outside the ledger |
+| `foreignKeys.test.js` | All foreign keys, and what may be deleted |
+| `stockMovements.test.js` | Ledger quantities, source documents, append-only trigger |
+| `inventory.test.js` | Available stock, last-item race, transaction rollback |
+| `seed.test.js` | Seed contents, repeat runs, rollback |
+| `support/` | URL check, temporary databases, valid sample rows |
+
+`constraints.test.js` also fails if a new CHECK or unique constraint has no test.

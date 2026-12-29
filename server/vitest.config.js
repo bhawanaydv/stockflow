@@ -2,7 +2,7 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
-    include: ['tests/**/*.test.js'],
+    include: ['tests/{unit,integration}/**/*.test.js'],
     // Fake values, so tests can never touch the real Neon database.
     env: {
       NODE_ENV: 'test',

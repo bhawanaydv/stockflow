@@ -4,7 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const queryRaw = vi.hoisted(() => vi.fn());
 vi.mock('../../src/config/database.js', () => ({ prisma: { $queryRaw: queryRaw } }));
 
-const { app } = await import('../../src/app.js');
+const { createApp } = await import('../../src/app.js');
+const app = createApp();
 
 beforeEach(() => {
   queryRaw.mockReset();
@@ -44,6 +45,7 @@ describe('error handling', () => {
   it('returns 400 for malformed JSON', async () => {
     const res = await request(app)
       .post('/api/health')
+      .set('Origin', 'http://localhost:5173')
       .set('Content-Type', 'application/json')
       .send('{bad');
     expect(res.status).toBe(400);

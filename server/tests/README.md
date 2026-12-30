@@ -28,6 +28,8 @@ Run these in `server/`.
 - has query parameters, because `?host=` could redirect the connection;
 - names a database that does not end with `_test`.
 
+`vitest.db.config.js` also sets `DATABASE_URL` and `DIRECT_URL` to an address that does not work, so application code cannot load the real ones from `server/.env`.
+
 The tests do not write to the `TEST_DATABASE_URL` database itself. They use it only to create temporary databases named `stockflow_test_<time>_<process>_...`, and they delete only the ones created by the same run. If a run is killed, its temporary databases stay behind and can be dropped by hand.
 
 A local tunnel or proxy that forwards `localhost` to a remote server cannot be detected.
@@ -41,6 +43,11 @@ A local tunnel or proxy that forwards `localhost` to a remote server cannot be d
 | `stockMovements.test.js` | Ledger quantities, source documents, append-only trigger |
 | `inventory.test.js` | Available stock, last-item race, transaction rollback |
 | `seed.test.js` | Seed contents, repeat runs, rollback |
-| `support/` | URL check, temporary databases, valid sample rows |
+| `auth/auth.test.js` | Register, login, limits, logout, token revocation |
+| `auth/users.test.js` | Permissions, own account, staff management, password reset |
+| `auth/warehouseScope.test.js` | Staff cannot reach another warehouse's rows |
+| `auth/firstAdmin.test.js` | First admin rules |
+| `auth/connectionLost.test.js` | A lost connection is recognised as an outage |
+| `support/` | URL check, temporary databases, valid sample rows, test app |
 
 `constraints.test.js` also fails if a new CHECK or unique constraint has no test.

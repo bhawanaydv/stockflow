@@ -8,6 +8,7 @@ export default defineConfig({
       NODE_ENV: 'test',
       CLIENT_URL: 'http://localhost:5173',
       DATABASE_URL: 'postgresql://test:test@localhost:1/test',
+      JWT_SECRET: 'test-secret-that-is-only-used-in-tests',
     },
   },
 });

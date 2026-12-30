@@ -1,8 +1,9 @@
-import { app } from './app.js';
+import './utils/crashHandlers.js'; // keep first
+import { createApp } from './app.js';
 import { prisma } from './config/database.js';
 import { env } from './config/env.js';
 
-const server = app.listen(env.PORT, (err) => {
+const server = createApp().listen(env.PORT, (err) => {
   if (err) {
     console.error(`Could not start server: ${err.message}`);
     process.exit(1);

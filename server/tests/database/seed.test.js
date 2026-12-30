@@ -23,10 +23,10 @@ beforeEach(async () => {
 });
 afterEach(() => database?.drop());
 
-function runSeed(nodeEnv = 'test') {
+function runSeed(extraEnv = {}) {
   return promisify(execFile)('node', ['prisma/seed.js'], {
     // Set both, so the seed cannot pick up the real URLs from .env.
-    env: { ...process.env, NODE_ENV: nodeEnv, DATABASE_URL: database.url, DIRECT_URL: database.url },
+    env: { ...process.env, DATABASE_URL: database.url, DIRECT_URL: database.url, ...extraEnv },
   });
 }
 
@@ -91,6 +91,8 @@ it('saves nothing if the ledger insert fails', async () => {
 });
 
 it('refuses to run in production', async () => {
-  await expect(runSeed('production')).rejects.toThrow('Refusing');
+  // An otherwise valid production setup, so that the seed's own check is what stops it.
+  const production = { NODE_ENV: 'production', CLIENT_URL: 'https://stockflow.example', TRUST_PROXY_HOPS: '1' };
+  await expect(runSeed(production)).rejects.toThrow('Refusing');
   expect((await db.query('SELECT 1 FROM warehouses')).rowCount).toBe(0);
 });

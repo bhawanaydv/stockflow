@@ -1,14 +1,7 @@
 import dotenv from 'dotenv';
-import { z } from 'zod';
+import { envSchema } from './envSchema.js';
 
 dotenv.config({ quiet: true });
-
-const envSchema = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  PORT: z.coerce.number().int().positive().default(5001),
-  CLIENT_URL: z.url().default('http://localhost:5173'),
-  DATABASE_URL: z.string().startsWith('postgres', 'must be a PostgreSQL connection string'),
-});
 
 const result = envSchema.safeParse(process.env);
 

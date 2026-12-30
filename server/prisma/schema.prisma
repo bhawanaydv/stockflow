@@ -95,18 +95,22 @@ enum ReturnStatus {
 // ───────────── Users ─────────────
 
 model User {
-  id           Int      @id @default(autoincrement())
-  name         String
+  id                 Int      @id @default(autoincrement())
+  name               String
   /// Always lowercase, so the same email cannot register twice.
-  email        String   @unique
-  passwordHash String   @map("password_hash")
-  phone        String?
-  role         UserRole @default(CUSTOMER)
+  email              String   @unique
+  passwordHash       String   @map("password_hash")
+  phone              String?
+  role               UserRole @default(CUSTOMER)
   /// Required for WAREHOUSE_STAFF.
-  warehouseId  Int?     @map("warehouse_id")
-  isActive     Boolean  @default(true) @map("is_active")
-  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  warehouseId        Int?     @map("warehouse_id")
+  isActive           Boolean  @default(true) @map("is_active")
+  /// Copied into every JWT. Increasing it makes all of the user's existing tokens invalid.
+  tokenVersion       Int      @default(0) @map("token_version")
+  /// Set when an admin chose the password. The user must change it before doing anything else.
+  mustChangePassword Boolean  @default(false) @map("must_change_password")
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   warehouse           Warehouse?           @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
   addresses           Address[]

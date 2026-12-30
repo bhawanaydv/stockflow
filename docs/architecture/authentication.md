@@ -62,6 +62,25 @@ where: { AND: [clientFilters, warehouseScope(req.user)] }
 
 For a single record, answer 404 when it belongs to another warehouse.
 
+## Frontend
+
+The browser keeps no token and stores nothing: the cookie is HttpOnly, so the app asks `GET /api/auth/me` when it starts. Passwords never enter Redux, the address or browser storage.
+
+| Page | Guest | Customer | Warehouse Staff, Inventory Manager, Admin |
+|---|---|---|---|
+| `/` | Yes | Yes | Yes |
+| `/login`, `/register` | Yes | Sent to `/` | Sent to `/admin` |
+| `/account`, `/change-password` | Sent to login | Yes | Yes |
+| `/admin` | Sent to login | Access denied | Yes, but each page has its own roles |
+
+- **Admin pages:** `client/src/routes/adminSections.jsx` lists every page with the roles that may use it. The list builds the menu and guards the routes. A page without roles is closed for everyone.
+- **These guards are only for convenience.** The API checks every request itself.
+- **Temporary password:** the user can only change it or log out.
+- **Ended session:** recognised by the code `UNAUTHENTICATED`, not by status 401, because a wrong password on the login page is also a 401 (`INVALID_CREDENTIALS`).
+- **Server unavailable:** the app says it could not check the login and offers a retry. It does not treat the user as logged out. A failed logout also says so, because only the server can remove the cookie.
+
+Known limit: after logging out in one tab, another tab shows the old name until its next request.
+
 ## Password guessing
 
 | Situation | Response |

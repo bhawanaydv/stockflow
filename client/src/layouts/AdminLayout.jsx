@@ -1,14 +1,27 @@
-import { NavLink, Outlet } from 'react-router';
+import { useSelector } from 'react-redux';
+import { Link, NavLink, Outlet } from 'react-router';
+import { LogoutButton } from '../features/auth/LogoutButton.jsx';
+import { ROLE_LABELS } from '../features/auth/roles.js';
 
-// Links for each module are added in the phase that builds it.
-export function AdminLayout() {
+const linkClass = ({ isActive }) =>
+  `block rounded-md px-3 py-2 text-sm hover:bg-slate-800 ${isActive ? 'bg-slate-800 text-white' : ''}`;
+
+export function AdminLayout({ sections }) {
+  const user = useSelector((state) => state.auth.user);
   return (
     <div className="min-h-screen bg-slate-50 md:flex">
       <aside className="bg-slate-900 p-4 text-slate-200 md:min-h-screen md:w-60">
         <p className="text-lg font-bold text-white">StockFlow Admin</p>
-        <nav className="mt-4">
-          <NavLink to="/admin" end className="block rounded-md bg-slate-800 px-3 py-2 text-sm">Dashboard</NavLink>
+        <p className="mt-1 text-sm break-words">{user.name} · {ROLE_LABELS[user.role]}</p>
+        <nav aria-label="Admin" className="mt-4">
+          {sections.filter(({ roles }) => roles?.includes(user.role)).map(({ path, label }) => (
+            <NavLink key={path} to={path ? `/admin/${path}` : '/admin'} end={!path} className={linkClass}>{label}</NavLink>
+          ))}
         </nav>
+        <div className="mt-4 space-y-2 border-t border-slate-700 pt-4 text-sm">
+          <Link to="/account" className="block px-3 hover:text-white">My account</Link>
+          <LogoutButton className="block px-3 hover:text-white disabled:opacity-60" />
+        </div>
       </aside>
       <main className="flex-1 p-6 md:p-10">
         <Outlet />

@@ -48,6 +48,10 @@ A local tunnel or proxy that forwards `localhost` to a remote server cannot be d
 | `auth/warehouseScope.test.js` | Staff cannot reach another warehouse's rows |
 | `auth/firstAdmin.test.js` | First admin rules |
 | `auth/connectionLost.test.js` | A lost connection is recognised as an outage |
+| `catalogue/access.test.js` | Roles, and who receives the average cost |
+| `catalogue/categories.test.js`, `catalogue/products.test.js` | Create, change, search, filter, pages, duplicates |
+| `catalogue/deleting.test.js`, `catalogue/references.test.js` | What may be deleted, cart items are never lost |
+| `catalogue/audit.test.js` | Every change and its audit entry are saved together or not at all |
 | `support/` | URL check, temporary databases, valid sample rows, test app |
 
 `constraints.test.js` also fails if a new CHECK or unique constraint has no test.

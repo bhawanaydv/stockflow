@@ -5,7 +5,9 @@ import { env } from './config/env.js';
 import { errorHandler, notFoundHandler } from './middleware/error.middleware.js';
 import { requireTrustedOrigin } from './middleware/origin.middleware.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
+import { categoriesRouter } from './modules/categories/categories.routes.js';
 import { healthRouter } from './modules/health/health.routes.js';
+import { productsRouter } from './modules/products/products.routes.js';
 import { createUsersRouter } from './modules/users/users.routes.js';
 
 // A function, so every app (and every test) starts with its own empty rate limiters.
@@ -27,6 +29,8 @@ export function createApp() {
   app.use('/api/health', healthRouter);
   app.use('/api/auth', createAuthRouter());
   app.use('/api/users', createUsersRouter());
+  app.use('/api/categories', categoriesRouter);
+  app.use('/api/products', productsRouter);
 
   // Keep these last: they handle whatever no route above handled.
   app.use(notFoundHandler);

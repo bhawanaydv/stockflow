@@ -53,6 +53,9 @@ export async function createTestApp(connectionInfo) {
 
     signToken,
 
+    // Plain SQL on the test database, for what the API cannot do.
+    connect: () => database.connect(),
+
     // Makes a race predictable: takes a lock first, starts the actions one by one, each as
     // soon as the previous one is stuck behind the lock, and then lets them all go.
     async runBehindLock(lockSql, actions) {

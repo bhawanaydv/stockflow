@@ -1,5 +1,6 @@
 import { prisma } from '../../config/database.js';
 import { AppError } from '../../utils/AppError.js';
+import { audit as writeAudit } from '../../utils/audit.js';
 import { hashPassword, verifyPassword } from '../../utils/password.js';
 import { publicUserFields } from './users.fields.js';
 
@@ -9,7 +10,7 @@ const FIRST_ADMIN_LOCK = 'stockflow-first-admin';
 const accessOf = ({ role, warehouseId, isActive }) => ({ role, warehouseId, isActive });
 
 function audit(tx, userId, action, entityId, changes = {}) {
-  return tx.auditLog.create({ data: { userId, action, entityType: 'User', entityId, ...changes } });
+  return writeAudit(tx, { userId, action, entityType: 'User', entityId, ...changes });
 }
 
 // Creates a user and turns a duplicate email into a clear error.

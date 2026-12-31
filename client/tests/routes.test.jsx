@@ -90,9 +90,9 @@ describe('route access', () => {
 });
 
 describe('permissions inside the admin area', () => {
-  // Example pages: the real ones arrive in later phases.
+  // Example pages. The real ones are tested in catalogueAccess.test.jsx.
   const sections = [
-    ...adminSections,
+    adminSections[0], // Dashboard
     { path: 'staff', label: 'Staff', roles: ['ADMIN'], element: <h1>Staff page</h1> },
     { path: 'products', label: 'Products', roles: ['ADMIN', 'INVENTORY_MANAGER'], element: <h1>Products page</h1> },
     { path: 'forgotten', label: 'Forgotten', element: <h1>Forgotten page</h1> },

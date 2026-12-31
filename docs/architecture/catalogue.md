@@ -63,3 +63,15 @@ A variant is in use if it appears in stock, stock history, transfers, purchase o
 - Text that a user typed (names, SKUs, descriptions, attributes, image URLs, and slugs, which are made from names) is never logged, because it could contain a password or an access key. The log therefore shows that a description changed, but not its old text. `averageCost` is never logged either.
 - Changes to one product lock its row and take turns, so two requests cannot both delete "the other" variant.
 - If two people change the same field, the later change wins. The audit log shows who made each change.
+
+## Known limitation: images are last write wins
+
+`PUT /api/products/:id/images` replaces the whole list, and the admin page builds the new list from the one it loaded. If two people change the images of one product at the same time, the later save wins and the earlier change is lost without a warning:
+
+1. Asha and Ravi both open a product with the images `[A]`.
+2. Asha adds `B`. The list is now `[A, B]`.
+3. Ravi, whose page still shows `[A]`, adds `C`. The list is now `[A, C]`, and `B` is gone.
+
+The list is never half saved, because each save is one transaction. The audit log shows both changes with the number of images, but not the addresses, so a lost image has to be added again. Reloading the page before changing images makes this less likely.
+
+V1 accepts this, because few people edit the same product at once. A later version could send the version of the product that the page loaded and answer `409` if it has changed since.

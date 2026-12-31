@@ -14,7 +14,7 @@ export function AdminLayout({ sections }) {
         <p className="text-lg font-bold text-white">StockFlow Admin</p>
         <p className="mt-1 text-sm break-words">{user.name} · {ROLE_LABELS[user.role]}</p>
         <nav aria-label="Admin" className="mt-4">
-          {sections.filter(({ roles }) => roles?.includes(user.role)).map(({ path, label }) => (
+          {sections.filter(({ label, roles }) => label && roles?.includes(user.role)).map(({ path, label }) => (
             <NavLink key={path} to={path ? `/admin/${path}` : '/admin'} end={!path} className={linkClass}>{label}</NavLink>
           ))}
         </nav>
@@ -23,7 +23,7 @@ export function AdminLayout({ sections }) {
           <LogoutButton className="block px-3 hover:text-white disabled:opacity-60" />
         </div>
       </aside>
-      <main className="flex-1 p-6 md:p-10">
+      <main className="min-w-0 flex-1 p-4 sm:p-6 md:p-10">
         <Outlet />
       </main>
     </div>

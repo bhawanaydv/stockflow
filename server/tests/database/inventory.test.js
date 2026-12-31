@@ -5,7 +5,8 @@ import { insertValidRows } from './support/fixtures.js';
 import { createTestDatabase } from './support/testDatabase.js';
 
 // These tests commit data, because separate connections must see it.
-// The inventory service does not exist yet, so they test the SQL pattern it will use.
+// They check the database rules and the SQL pattern behind the inventory service. The service
+// itself is tested in inventory/.
 let database;
 let db;
 let prisma;

@@ -13,11 +13,12 @@ export function audit(tx, { userId, action, entityType, entityId, oldData, newDa
 // entityId says which row it is about.
 const SAFE_CATALOGUE_FIELDS = ['categoryId', 'productId', 'price', 'isActive'];
 
+function pickSafe(row, safeFields) {
+  return Object.fromEntries(safeFields.filter((field) => row[field] !== undefined).map((field) => [field, row[field]]));
+}
+
 function safeCatalogueData(row) {
-  const data = {};
-  for (const field of SAFE_CATALOGUE_FIELDS) {
-    if (row[field] !== undefined) data[field] = row[field];
-  }
+  const data = pickSafe(row, SAFE_CATALOGUE_FIELDS);
   if (row.images) data.imageCount = row.images.length;
   if (row.attributes) data.attributeCount = Object.keys(row.attributes).length;
   return data;
@@ -26,11 +27,20 @@ function safeCatalogueData(row) {
 // The audit entry of a catalogue change. Pass `after` for a new row, `before` for a deleted
 // one, and the result of findChanges() for an update. An update also lists the names of all
 // changed fields, so a new description is visible as a change without its text.
-export function auditCatalogue(tx, { before, after, ...entry }) {
+export function auditCatalogue(tx, entry) {
+  return auditChange(tx, entry, safeCatalogueData);
+}
+
+// The same for other tables. Only the values of `safeFields` are saved.
+export function auditSafely(tx, safeFields, entry) {
+  return auditChange(tx, entry, (row) => pickSafe(row, safeFields));
+}
+
+function auditChange(tx, { before, after, ...entry }, toSafeData) {
   return audit(tx, {
     ...entry,
-    oldData: before && safeCatalogueData(before),
-    newData: after && { ...(before && { changedFields: Object.keys(after) }), ...safeCatalogueData(after) },
+    oldData: before && toSafeData(before),
+    newData: after && { ...(before && { changedFields: Object.keys(after) }), ...toSafeData(after) },
   });
 }
 

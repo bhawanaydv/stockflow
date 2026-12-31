@@ -2,6 +2,7 @@ import { prisma } from '../../config/database.js';
 import { AppError } from '../../utils/AppError.js';
 import { audit as writeAudit } from '../../utils/audit.js';
 import { hashPassword, verifyPassword } from '../../utils/password.js';
+import { containsText } from '../../utils/search.js';
 import { publicUserFields } from './users.fields.js';
 
 const UNIQUE_VIOLATION = 'P2002';
@@ -26,6 +27,8 @@ export async function insertUser(tx, data) {
 }
 
 // Warehouse staff must have an active warehouse; other roles must not have one.
+// FOR SHARE: the warehouse cannot be deactivated or deleted until this user is saved. Lock
+// users before the warehouse, never after it (see inventory/stockChange.js).
 async function checkWarehouse(tx, role, warehouseId) {
   if (role !== 'WAREHOUSE_STAFF') {
     if (warehouseId) {
@@ -33,8 +36,10 @@ async function checkWarehouse(tx, role, warehouseId) {
     }
     return null;
   }
-  const warehouse = warehouseId && (await tx.warehouse.findFirst({ where: { id: warehouseId, isActive: true } }));
-  if (!warehouse) {
+  const [warehouse] = warehouseId
+    ? await tx.$queryRaw`SELECT id, is_active FROM warehouses WHERE id = ${warehouseId} FOR SHARE`
+    : [];
+  if (!warehouse?.is_active) {
     throw new AppError(400, 'INVALID_WAREHOUSE', 'Warehouse staff need an active warehouse');
   }
   return warehouse.id;
@@ -49,10 +54,7 @@ async function findUser(tx, id) {
 export async function listUsers({ page, pageSize, search, role, isActive }) {
   const where = { role, isActive };
   if (search) {
-    where.OR = [
-      { name: { contains: search, mode: 'insensitive' } },
-      { email: { contains: search, mode: 'insensitive' } },
-    ];
+    where.OR = [{ name: containsText(search) }, { email: containsText(search) }];
   }
   const [users, total] = await prisma.$transaction([
     prisma.user.findMany({
@@ -116,7 +118,9 @@ export async function updateUser(actorId, id, changes) {
 
     const after = { ...accessOf(before), ...changes };
     const accessChanged = after.role !== before.role || after.warehouseId !== before.warehouseId;
-    if (accessChanged) {
+    const reactivated = !before.isActive && after.isActive;
+    // Also when reactivated: the warehouse may have been closed while the account was inactive.
+    if (accessChanged || reactivated) {
       // Moving away from warehouse staff clears the old warehouse automatically.
       const requested = after.role === 'WAREHOUSE_STAFF' ? after.warehouseId : changes.warehouseId;
       after.warehouseId = await checkWarehouse(tx, after.role, requested);

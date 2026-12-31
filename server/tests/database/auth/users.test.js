@@ -128,6 +128,8 @@ describe('admin: list users', () => {
     expect((await list('search=RAVI')).total).toBe(2);
     expect((await list('search=ravi&isActive=false')).users.map((u) => u.name)).toEqual(['Ravi Shah']);
     expect((await list('role=ADMIN')).total).toBe(1);
+    expect((await list('search=%25')).total).toBe(0); // % is text, not "anything"
+    expect((await list('search=_')).total).toBe(0);
     const page = await list('page=2&pageSize=2');
     expect(page).toMatchObject({ page: 2, pageSize: 2, total: 3 });
     expect(page.users).toHaveLength(1);
@@ -196,6 +198,26 @@ describe('admin: change access', () => {
     await update(admin, user, { isActive: true });
     expect(await statusOfMe(oldToken)).toBe(401);
     expect((await login(user.email, PASSWORD)).status).toBe(200);
+  });
+
+  it('activates staff again only if their warehouse is still open', async () => {
+    const admin = await createAdmin();
+    const closed = await api.createWarehouse('SHUT', { isActive: false });
+    const user = await createStaffUser({ warehouseId: closed.id, isActive: false });
+    const refused = await update(admin, user, { isActive: true });
+    expect([refused.status, refused.body.error.code]).toEqual([400, 'INVALID_WAREHOUSE']);
+    expect((await api.prisma.user.findUnique({ where: { id: user.id } })).isActive).toBe(false);
+    expect(await auditLogs()).toEqual([]);
+    const moved = await update(admin, user, { isActive: true, warehouseId: warehouse.id });
+    expect(moved.body.data.user).toMatchObject({ isActive: true, warehouseId: warehouse.id });
+  });
+
+  it('activates managers and customers again without a warehouse', async () => {
+    const admin = await createAdmin();
+    for (const role of ['INVENTORY_MANAGER', 'CUSTOMER']) {
+      const user = await api.createUser({ role, isActive: false });
+      expect((await update(admin, user, { isActive: true })).body.data.user).toMatchObject({ role, isActive: true, warehouseId: null });
+    }
   });
 
   it('can deactivate a customer but not turn one into staff', async () => {

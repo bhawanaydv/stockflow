@@ -52,6 +52,15 @@ A local tunnel or proxy that forwards `localhost` to a remote server cannot be d
 | `catalogue/categories.test.js`, `catalogue/products.test.js` | Create, change, search, filter, pages, duplicates |
 | `catalogue/deleting.test.js`, `catalogue/references.test.js` | What may be deleted, cart items are never lost |
 | `catalogue/audit.test.js` | Every change and its audit entry are saved together or not at all |
+| `inventory/access.test.js` | Roles, and staff limited to the warehouse stored in the database |
+| `inventory/warehouses.test.js` | Create, change, deactivate, delete, audit entries |
+| `inventory/stockChanges.test.js` | Count, damage, write-off, balance and ledger together, `stockVersion` |
+| `inventory/duplicates.test.js` | Repeated requests, retries, old versions, version 0 |
+| `inventory/reservations.test.js` | Reserve and release, partial and inconsistent reservations |
+| `inventory/locks.test.js` | Requests that need the same rows at the same moment, in both orders |
+| `inventory/lists.test.js` | Stock list, history, low-stock level, mismatches |
 | `support/` | URL check, temporary databases, valid sample rows, test app |
 
-`constraints.test.js` also fails if a new CHECK or unique constraint has no test.
+`constraints.test.js` also fails if a new CHECK or unique constraint has no test. `tests/unit/stockWriters.test.js` fails if another file than `stockChange.js` writes balances or stock history.
+
+One run opens about 50 database connections, and PostgreSQL allows 100 by default. If you see "too many clients", do not run the tests several times at once.

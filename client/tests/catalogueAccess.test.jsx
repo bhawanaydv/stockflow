@@ -25,9 +25,9 @@ describe('who may open the catalogue pages', () => {
   });
 
   it.each([
-    ['ADMIN', ['Dashboard', 'Products', 'Categories', 'Warehouses', 'Users']],
-    ['INVENTORY_MANAGER', ['Dashboard', 'Products', 'Categories', 'Warehouses']],
-    ['WAREHOUSE_STAFF', ['Dashboard', 'Products']],
+    ['ADMIN', ['Dashboard', 'Products', 'Categories', 'Stock', 'Stock history', 'Warehouses', 'Users']],
+    ['INVENTORY_MANAGER', ['Dashboard', 'Products', 'Categories', 'Stock', 'Stock history', 'Warehouses']],
+    ['WAREHOUSE_STAFF', ['Dashboard', 'Products', 'Stock', 'Stock history']],
   ])('%s has the menu %j', async (role, labels) => {
     openAs(role, '/admin/products', answers);
     const menu = await screen.findByRole('navigation', { name: 'Admin' });

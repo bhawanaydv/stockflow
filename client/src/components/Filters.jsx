@@ -38,3 +38,18 @@ export function SelectFilter({ label, value, onChange, children }) {
     </label>
   );
 }
+
+// Half-typed dates are ignored until isValid(value), and are not wiped while someone types.
+export function DateFilter({ label, value, isValid, onChange }) {
+  const ref = useRef(null);
+  useEffect(() => { if (ref.current.value !== value) ref.current.value = value; }, [value]);
+  return (
+    <label className="block text-sm font-medium text-slate-700">
+      {label}
+      <input
+        ref={ref} type="date" className={control}
+        onChange={({ target }) => { if (!target.value || isValid(target.value)) onChange(target.value); }}
+      />
+    </label>
+  );
+}

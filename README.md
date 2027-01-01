@@ -12,7 +12,7 @@ Multi-warehouse inventory management and e-commerce system. **Work in progress.*
 | 2 | Database schema, migrations and sample data | Done |
 | 3 | Login, roles and account pages | Done |
 | 4 | Categories, products, variants and image links: API and admin pages | Done |
-| 5 | Warehouses, stock and staff management | Warehouse and user pages and the stock API are done; stock pages are planned |
+| 5 | Warehouses, stock and staff management | Done |
 | 6 | Suppliers, purchase orders and goods receipts | Planned |
 | 7 | Customer storefront | Planned |
 | 8 | Cart, checkout, payments and orders | Planned |

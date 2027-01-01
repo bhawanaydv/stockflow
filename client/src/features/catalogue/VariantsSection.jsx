@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { Form } from '../../components/Form.jsx';
 import { Modal } from '../../components/Modal.jsx';
 import { StatusBadge } from '../../components/PageState.jsx';
-import { plainButton } from '../../components/styles.js';
+import { plainButton, textLink } from '../../components/styles.js';
 import { request } from '../../services/api.js';
+import { StockDialog } from '../inventory/StockDialog.jsx';
 import { formatPrice } from './format.js';
 import { ItemActions } from './ItemActions.jsx';
 import { checkVariant, onlyChanges, toVariantInput } from './validation.js';
@@ -19,6 +21,7 @@ function VariantDetails({ variant, showCost }) {
       <p className="mt-1 text-sm break-words text-slate-600">SKU {variant.sku}</p>
       {attributes.length > 0 && <p className="text-sm break-words text-slate-600">{attributes.join(', ')}</p>}
       <p className="mt-1 text-slate-900">{formatPrice(variant.price)}</p>
+      <Link to={`/admin/stock?variantId=${variant.id}`} aria-label={`Stock of ${variant.name}`} className={`text-sm ${textLink}`}>Stock</Link>
       {showCost && variant.averageCost !== undefined && (
         <p className="text-sm text-slate-600">
           Average cost: {Number(variant.averageCost) > 0 ? formatPrice(variant.averageCost) : 'no purchases yet'}
@@ -31,11 +34,17 @@ function VariantDetails({ variant, showCost }) {
 // onChange(variants, message) receives the new list after every saved change.
 export function VariantsSection({ product, canManage, onChange }) {
   const [editing, setEditing] = useState(null); // null, 'new' or a variant
+  const [counting, setCounting] = useState(null); // null or a variant
   const { variants } = product;
   const url = `/products/${product.id}/variants`;
   const isNew = editing === 'new';
 
   const replace = (variant) => variants.map((old) => (old.id === variant.id ? variant : old));
+
+  function finishCount(message) {
+    setCounting(null);
+    if (message) onChange(variants, message);
+  }
 
   async function save(values) {
     const input = toVariantInput(values, { withSku: isNew });
@@ -75,6 +84,7 @@ export function VariantsSection({ product, canManage, onChange }) {
             {canManage && (
               <div className="flex flex-wrap gap-2">
                 <button type="button" aria-label={`Edit ${variant.name}`} onClick={() => setEditing(variant)} className={plainButton}>Edit</button>
+                <button type="button" aria-label={`Count stock of ${variant.name}`} onClick={() => setCounting(variant)} className={plainButton}>Count stock</button>
                 <ItemActions
                   kind="variant" name={variant.name} isActive={variant.isActive} offNote={OFF_NOTE}
                   onSetActive={(isActive) => setActive(variant.id, isActive)}
@@ -86,6 +96,7 @@ export function VariantsSection({ product, canManage, onChange }) {
         ))}
       </ul>
 
+      {counting && <StockDialog action="count" variant={counting} onDone={finishCount} onClose={finishCount} />}
       {editing && (
         <Modal title={isNew ? 'Add variant' : `Edit ${editing.name}`} onClose={() => setEditing(null)}>
           <Form

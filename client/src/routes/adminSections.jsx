@@ -4,6 +4,8 @@ import { DashboardPage } from '../pages/admin/DashboardPage.jsx';
 import { NewProductPage } from '../pages/admin/NewProductPage.jsx';
 import { ProductPage } from '../pages/admin/ProductPage.jsx';
 import { ProductsPage } from '../pages/admin/ProductsPage.jsx';
+import { StockHistoryPage } from '../pages/admin/StockHistoryPage.jsx';
+import { StockPage } from '../pages/admin/StockPage.jsx';
 import { UsersPage } from '../pages/admin/UsersPage.jsx';
 import { WarehousesPage } from '../pages/admin/WarehousesPage.jsx';
 
@@ -17,6 +19,8 @@ export const adminSections = [
   { path: 'products/new', roles: CATALOGUE_MANAGERS, element: <NewProductPage /> },
   { path: 'products/:id', roles: STAFF_ROLES, element: <ProductPage /> }, // read-only for warehouse staff
   { path: 'categories', label: 'Categories', roles: CATALOGUE_MANAGERS, element: <CategoriesPage /> },
+  { path: 'stock', label: 'Stock', roles: STAFF_ROLES, element: <StockPage /> }, // warehouse staff: own warehouse, damage only
+  { path: 'stock-history', label: 'Stock history', roles: STAFF_ROLES, element: <StockHistoryPage /> },
   { path: 'warehouses', label: 'Warehouses', roles: WAREHOUSE_VIEWERS, element: <WarehousesPage /> }, // read-only for managers
   { path: 'users', label: 'Users', roles: ADMIN_ONLY, element: <UsersPage /> },
 ];

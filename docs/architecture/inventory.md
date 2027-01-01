@@ -38,6 +38,19 @@ Count, damage and write-off answer with `{ stock, movementId, changed, alreadyAp
 
 **Staff and warehouses.** The warehouse of a staff member always comes from `req.user`, which is read from the database for every request. A staff member who sends a `warehouseId` with a damage report gets `400`. In lists their own warehouse is always added as a condition, so asking for another one gives an empty list.
 
+## Admin pages
+
+| Page | Who | What |
+|---|---|---|
+| `/admin/stock` | All staff; warehouse staff see their own warehouse | Count, damage, write-off, low-stock level |
+| `/admin/stock-history` | The same | The ledger, newest first. Nothing can be changed here |
+| `/admin/products/:id` | Admin, Inventory Manager | "Count stock" on a variant: the only way to enter stock where there is none yet, because the stock list shows only existing balances |
+
+- **Current numbers:** a dialog loads the stock when it opens, and sends that `stockVersion`. After `STOCK_CHANGED` or `INSUFFICIENT_STOCK` it shows the new numbers and keeps what was typed. Nothing is sent again without a click.
+- **No answer from the server:** the dialog keeps the old `stockVersion`, so sending the same numbers again is not applied twice. Closing it instead shows a hint to check the history.
+- **Days** in the history are Indian days (`+05:30`), wherever the browser is. The chosen "To" day is included.
+- `GET /api/inventory/mismatches` has no page. It should always be empty.
+
 ## Stock changes
 
 - **Count:** a person enters what they counted (all units, and the damaged ones among them). The server calculates the difference from the locked balance and changes both numbers in one update. Reserved units are never touched. If fewer units would remain than are reserved, the answer is `409 INSUFFICIENT_STOCK`. Counting 0 units of a variant that has no balance here saves nothing: the answer has `changed: false` and `stock.id: null`, and the product can still be deleted.
@@ -96,7 +109,7 @@ A retry of the damage report finds entry 11 and is not applied again. So after a
 - The retry answers with the current stock, not with the original answer.
 - A count without a difference writes no entry. If the stock changes before it is repeated, the answer is `409`, although nothing was lost.
 - Two reports by one person that are equal and use the same version count as one, even if both were meant.
-- Reloading the page and sending the form again is a new request. After a timeout the page should say "It may have worked. Check the history first."
+- Reloading the page and sending the form again is a new request. The dialog therefore asks to check the history first if it is closed after a timeout.
 
 A table of idempotency keys would repeat the original answer, but needs a migration and cleanup, and does not detect old stock. V1 does without it. Checkout has its own key (`orders.idempotency_key`).
 

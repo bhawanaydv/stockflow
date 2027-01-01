@@ -3,14 +3,16 @@
 
 const isId = (value) => /^[1-9]\d{0,8}$/.test(value ?? '');
 
+export const readPage = (params) => (isId(params.get('page')) ? Math.min(Number(params.get('page')), 100_000) : 1);
+export const readStatus = (params) => (['true', 'false'].includes(params.get('isActive')) ? params.get('isActive') : '');
+
 export function readFilters(params) {
-  const page = params.get('page');
   return {
     search: (params.get('search') ?? '').trim().slice(0, 100),
     categoryId: isId(params.get('categoryId')) ? params.get('categoryId') : '',
-    isActive: ['true', 'false'].includes(params.get('isActive')) ? params.get('isActive') : '',
+    isActive: readStatus(params),
     sort: params.get('sort') === 'name' ? 'name' : '',
-    page: isId(page) ? Math.min(Number(page), 100_000) : 1,
+    page: readPage(params),
   };
 }
 

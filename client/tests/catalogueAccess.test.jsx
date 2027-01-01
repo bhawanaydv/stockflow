@@ -25,8 +25,8 @@ describe('who may open the catalogue pages', () => {
   });
 
   it.each([
-    ['ADMIN', ['Dashboard', 'Products', 'Categories']],
-    ['INVENTORY_MANAGER', ['Dashboard', 'Products', 'Categories']],
+    ['ADMIN', ['Dashboard', 'Products', 'Categories', 'Warehouses', 'Users']],
+    ['INVENTORY_MANAGER', ['Dashboard', 'Products', 'Categories', 'Warehouses']],
     ['WAREHOUSE_STAFF', ['Dashboard', 'Products']],
   ])('%s has the menu %j', async (role, labels) => {
     openAs(role, '/admin/products', answers);

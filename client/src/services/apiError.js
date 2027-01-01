@@ -15,6 +15,8 @@ const FIELD_CODES = {
   WRONG_PASSWORD: { currentPassword: 'is not correct' },
   SAME_PASSWORD: { newPassword: 'must be different from the current one' },
   CATEGORY_TAKEN: { name: 'is already used by another category' },
+  WAREHOUSE_TAKEN: { code: 'is already used by another warehouse' },
+  INVALID_WAREHOUSE: { warehouseId: 'must be an active warehouse' },
   INVALID_CATEGORY: { categoryId: 'must be an active category' },
   // The first variant is part of the product form, where its inputs start with "variant.".
   SKU_TAKEN: { sku: 'is already in use', 'variant.sku': 'is already in use' },

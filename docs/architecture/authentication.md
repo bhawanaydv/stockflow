@@ -75,6 +75,7 @@ The browser keeps no token and stores nothing: the cookie is HttpOnly, so the ap
 
 - **Admin pages:** `client/src/routes/adminSections.jsx` lists every page with the roles that may use it. The list builds the menu and guards the routes. A page without roles is closed for everyone.
 - **These guards are only for convenience.** The API checks every request itself.
+- **Users page** (`/admin/users`, admin only): lists everybody, because the API has one list for staff and customers. Admins can add staff, change role and warehouse, reset a staff password, and deactivate any account. Customers can only be activated and deactivated. The page offers no changes to your own account, so nobody locks themselves out by mistake; the API only insists that one active admin remains.
 - **Temporary password:** the user can only change it or log out.
 - **Ended session:** recognised by the code `UNAUTHENTICATED`, not by status 401, because a wrong password on the login page is also a 401 (`INVALID_CREDENTIALS`).
 - **Server unavailable:** the app says it could not check the login and offers a retry. It does not treat the user as logged out. A failed logout also says so, because only the server can remove the cookie.
@@ -101,7 +102,7 @@ The usual solution is to always answer "check your inbox", which needs email ver
 
 - `npm run admin:create` works only in a terminal and only while no admin exists. It never changes an existing account. Before connecting, it shows the database name and host and asks for confirmation; check the host if you have several Neon branches.
 - New staff, and staff whose password was reset, must choose a new password after logging in.
-- Create a second admin soon. If the only admin forgets the password, recovery needs direct database access.
+- Create a second admin soon, on the Users page. If the only admin forgets the password, recovery needs direct database access.
 
 ## Production deployment
 

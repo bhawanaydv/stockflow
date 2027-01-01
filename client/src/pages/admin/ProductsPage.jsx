@@ -1,62 +1,38 @@
-import { useEffect, useRef } from 'react';
 import { useSelector } from 'react-redux';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
+import { FilterForm, SelectFilter } from '../../components/Filters.jsx';
 import { LoadError, Loading, Notice, StatusBadge } from '../../components/PageState.jsx';
 import { Pagination } from '../../components/Pagination.jsx';
-import { plainButton, primaryButton, textLink } from '../../components/styles.js';
+import { primaryButton, textLink } from '../../components/styles.js';
 import { canManageCatalogue } from '../../features/auth/roles.js';
 import { formatPriceRange } from '../../features/catalogue/format.js';
 import { readFilters, toQuery } from '../../features/catalogue/productFilters.js';
 import { ProductImage } from '../../features/catalogue/ProductImage.jsx';
 import { useApi } from '../../hooks/useApi.js';
 
-const control = 'mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-base font-normal text-slate-900';
-
-// onApply(changes) puts the filters into the address, which then loads the list.
 function Filters({ filters, categories, onApply }) {
-  const searchRef = useRef(null);
-  // Back and "Clear filters" change the address, not the input.
-  useEffect(() => { searchRef.current.value = filters.search; }, [filters.search]);
-
-  const apply = (changes) => onApply({ search: searchRef.current.value.trim(), ...changes });
   const isKnown = !filters.categoryId || categories.some(({ id }) => String(id) === filters.categoryId);
-
   return (
-    <form
-      role="search" className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
-      onSubmit={(event) => { event.preventDefault(); apply({}); }}
-    >
-      <div>
-        <label htmlFor="search" className="block text-sm font-medium text-slate-700">Name or SKU</label>
-        <div className="flex gap-2">
-          <input id="search" ref={searchRef} type="search" maxLength={100} className={`${control} min-w-0`} />
-          <button type="submit" className={`mt-1 ${plainButton}`}>Search</button>
-        </div>
-      </div>
-      <label className="block text-sm font-medium text-slate-700">
-        Category
-        <select value={filters.categoryId} onChange={(e) => apply({ categoryId: e.target.value })} className={control}>
-          <option value="">All categories</option>
-          {!isKnown && <option value={filters.categoryId}>Selected category</option>}
-          {categories.map(({ id, name, isActive }) => <option key={id} value={id}>{isActive ? name : `${name} (inactive)`}</option>)}
-        </select>
-      </label>
-      <label className="block text-sm font-medium text-slate-700">
-        Status
-        <select value={filters.isActive} onChange={(e) => apply({ isActive: e.target.value })} className={control}>
-          <option value="">All</option>
-          <option value="true">Active</option>
-          <option value="false">Inactive</option>
-        </select>
-      </label>
-      <label className="block text-sm font-medium text-slate-700">
-        Sort by
-        <select value={filters.sort} onChange={(e) => apply({ sort: e.target.value })} className={control}>
-          <option value="">Newest first</option>
-          <option value="name">Name</option>
-        </select>
-      </label>
-    </form>
+    <FilterForm searchLabel="Name or SKU" search={filters.search} onApply={onApply}>
+      {(apply) => (
+        <>
+          <SelectFilter label="Category" value={filters.categoryId} onChange={(categoryId) => apply({ categoryId })}>
+            <option value="">All categories</option>
+            {!isKnown && <option value={filters.categoryId}>Selected category</option>}
+            {categories.map(({ id, name, isActive }) => <option key={id} value={id}>{isActive ? name : `${name} (inactive)`}</option>)}
+          </SelectFilter>
+          <SelectFilter label="Status" value={filters.isActive} onChange={(isActive) => apply({ isActive })}>
+            <option value="">All</option>
+            <option value="true">Active</option>
+            <option value="false">Inactive</option>
+          </SelectFilter>
+          <SelectFilter label="Sort by" value={filters.sort} onChange={(sort) => apply({ sort })}>
+            <option value="">Newest first</option>
+            <option value="name">Name</option>
+          </SelectFilter>
+        </>
+      )}
+    </FilterForm>
   );
 }
 

@@ -87,7 +87,7 @@ export function toVariantInput(values, { prefix = '', withSku }) {
 
 // An attribute value can be a number in older data, for example { packSize: 10 }.
 const asText = (value) =>
-  (typeof value === 'object' ? JSON.stringify(Object.entries(value).map(([name, v]) => [name, String(v)])) : value);
+  (value && typeof value === 'object' ? JSON.stringify(Object.entries(value).map(([name, v]) => [name, String(v)])) : value);
 
 // Only the fields that differ from the saved row. Sending less means that a change someone
 // else made to another field in the meantime is not overwritten.
